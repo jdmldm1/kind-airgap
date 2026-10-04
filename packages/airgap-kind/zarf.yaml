@@ -1,0 +1,58 @@
+kind: ZarfPackageConfig
+metadata:
+  name: airgap-kind
+  description: "Offline Kind Kubernetes cluster provisioner (single or multi-cluster mesh) without bundling Zarf or Zarf init"
+  version: "0.33.0"
+  architecture: amd64
+
+variables:
+  - name: CLUSTER_NAME
+    description: "Name of the Kind cluster to create (for single cluster mode)"
+    default: "airgap-cluster"
+  - name: CLUSTER_COUNT
+    description: "Number of clusters to provision (if > 1, provisions an interconnected multi-cluster mesh with non-conflicting ports)"
+    default: "1"
+  - name: BASE_API_PORT
+    description: "Starting host port for Kube API servers"
+    default: "6441"
+  - name: BASE_HTTP_PORT
+    description: "Starting host port for HTTP ingress"
+    default: "8081"
+  - name: BASE_HTTPS_PORT
+    description: "Starting host port for HTTPS ingress"
+    default: "8441"
+  - name: CONFIGS_ARCHIVE
+    description: "Optional path to a .zip, .tar, .tar.gz, or .tgz archive containing custom Kind cluster configs"
+    default: ""
+
+components:
+  - name: kind-node-image
+    required: true
+    description: "Preloaded Kubernetes 1.37.0 node image archive"
+    files:
+      - source: images/kindest-node-v1.37.0.tar
+        target: ./kind-env/images/kindest-node-v1.37.0.tar
+
+  - name: kind-tooling
+    required: true
+    description: "Kind and Kubectl binaries, configurations, and multi-cluster mesh scripts"
+    files:
+      - source: bin/
+        target: ./kind-env/bin
+      - source: configs/
+        target: ./kind-env/configs
+      - source: scripts/
+        target: ./kind-env/scripts
+
+  - name: cluster-bootstrap
+    required: true
+    description: "Bootstrap local Kind cluster(s) into Docker or Podman"
+    actions:
+      onDeploy:
+        after:
+          - cmd: powershell.exe -ExecutionPolicy Bypass -File ./kind-env/scripts/zarf-deploy.ps1 || bash ./kind-env/scripts/zarf-deploy.sh
+            description: "Executing Kind cluster provisioning"
+      onRemove:
+        after:
+          - cmd: powershell.exe -ExecutionPolicy Bypass -File ./kind-env/scripts/zarf-remove.ps1 || bash ./kind-env/scripts/zarf-remove.sh
+            description: "Cleaning up Kind cluster(s)"
