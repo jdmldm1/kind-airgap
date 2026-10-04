@@ -81,31 +81,6 @@ jobs:
           IS_DRAFT: ${{ github.event.inputs.draft || false }}
           IS_PRERELEASE: ${{ github.event.inputs.prerelease || false }}
         run: |
-          cat <<'EOF' > /tmp/release_notes.md
-# Airgap Kind & Zarf Offline Release
-
-This release provides self-contained, airgap-ready distributions for deploying and interconnecting Kubernetes in Docker (Kind) clusters with Defense Unicorns Zarf.
-
-### Included Distribution Archives
-- **`airgap-kind-zarf-linux-amd64.tar.gz`** (~840MB) — Full offline Kind + Zarf + Zarf init for Linux amd64
-- **`airgap-kind-zarf-windows-amd64.tar.gz`** (~840MB) — Full offline Kind + Zarf + Zarf init for Windows amd64
-- **`zarf-package-airgap-kind-amd64-0.33.0.tar.zst`** (~410MB) — Standalone Zarf package (for hosts with existing Docker & Zarf)
-- **`SHA256SUMS.txt`** — SHA256 checksum manifest for all release artifacts
-
-### Bundled Components & Versions
-- **Kind CLI**: `v0.33.0`
-- **Kubernetes Node Image**: `kindest/node:v1.37.0` (Kubernetes `v1.37.0`)
-- **Kubectl CLI**: `v1.37.1`
-- **Zarf CLI**: `v0.87.0`
-- **Zarf Init Package**: `zarf-init-amd64-v0.87.0.tar.zst`
-
-### Key Features
-- 🚀 **1-Command Offline Quickstart**: Preloaded images, binaries, and automatic Zarf initialization (`./quickstart.sh` or `.\quickstart.ps1`).
-- 🌐 **Multi-Cluster Orchestration (1-to-15+)**: Provisions multiple interconnected Kind clusters with non-conflicting host ports (Kube API, HTTP, HTTPS), direct Docker bridge routing, and CoreDNS cross-cluster resolution (`<service>.<namespace>.<cluster-name>.mesh`).
-- 📦 **Config Bundle Auto-Provisioning**: Ingests `.zip` or `.tar.gz` archives of Kind configs and automatically bootstraps and meshes all clusters defined within (`--archive configs.zip`).
-- 🛡️ **Zero Outbound Access Required**: 100% air-gap tested and compliant.
-EOF
-
           EXTRA_FLAGS=()
           if [ "$IS_DRAFT" = "true" ]; then
             EXTRA_FLAGS+=("--draft")
@@ -114,15 +89,17 @@ EOF
             EXTRA_FLAGS+=("--prerelease")
           fi
 
+          NOTES_FILE="docs/RELEASE_NOTES.md"
+
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             echo "Release $RELEASE_TAG already exists. Uploading assets..."
             gh release upload "$RELEASE_TAG" dist/* --clobber
-            gh release edit "$RELEASE_TAG" --notes-file /tmp/release_notes.md "${EXTRA_FLAGS[@]}"
+            gh release edit "$RELEASE_TAG" --notes-file "$NOTES_FILE" "${EXTRA_FLAGS[@]}"
           else
             echo "Creating release $RELEASE_TAG..."
             gh release create "$RELEASE_TAG" dist/* \
               --title "Airgap Kind & Zarf ${RELEASE_TAG}" \
-              --notes-file /tmp/release_notes.md \
+              --notes-file "$NOTES_FILE" \
               --target "$GITHUB_SHA" \
               "${EXTRA_FLAGS[@]}"
           fi
