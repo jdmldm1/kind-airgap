@@ -8,11 +8,14 @@ Location: `dist/`
 
 | Archive | Target Host OS | Target Arch | File Size | SHA256 Checksum |
 |---|---|---|---|---|
-| [`airgap-kind-zarf-linux-amd64.tar.gz`](dist/airgap-kind-zarf-linux-amd64.tar.gz) | Linux | `amd64` (x86_64) | ~841 MB | `cdcd5bbaf3ff5a1ac4bdb0849aaf8bfeef13769b9243d93242fdcb230c86381a` |
-| [`airgap-kind-zarf-windows-amd64.tar.gz`](dist/airgap-kind-zarf-windows-amd64.tar.gz) | Windows | `amd64` (x86_64) | ~842 MB | `0dfe10dd29f74f530b56f046d9fd9a704005de82409d8e3180f5ea588b51f125` |
-| [`zarf-package-airgap-kind-amd64-0.33.0.tar.zst`](dist/zarf-package-airgap-kind-amd64-0.33.0.tar.zst) | Linux & Windows | `amd64` | ~411 MB | `f3b2618f72b2f729623ad6187d15b0b356d061f94870ab077ecc3b244a223590` |
+| [`airgap-kind-zarf-linux-amd64.tar.gz`](../../releases) | Linux | `amd64` (x86_64) | ~841 MB | `cdcd5bbaf3ff5a1ac4bdb0849aaf8bfeef13769b9243d93242fdcb230c86381a` |
+| [`airgap-kind-zarf-windows-amd64.tar.gz`](../../releases) | Windows | `amd64` (x86_64) | ~842 MB | `0dfe10dd29f74f530b56f046d9fd9a704005de82409d8e3180f5ea588b51f125` |
+| [`zarf-package-airgap-kind-amd64-0.33.0.tar.zst`](../../releases) | Linux & Windows | `amd64` | ~411 MB | `f3b2618f72b2f729623ad6187d15b0b356d061f94870ab077ecc3b244a223590` |
 
-*Checksum manifest: [`dist/SHA256SUMS.txt`](dist/SHA256SUMS.txt)*
+*Checksum manifest: [`SHA256SUMS.txt`](SHA256SUMS.txt)*
+
+> [!NOTE]
+> Prebuilt offline archives are published directly to [GitHub Releases](../../releases). To build the archives locally or in CI, run `./scripts/build-ci.sh` (or trigger the GitHub Actions release pipeline).
 
 > [!TIP]
 > **Already have Docker, Zarf, and `zarf-init` in place?**
