@@ -9,4 +9,5 @@ if cluster_exists "${CLUSTER_NAME}"; then
 else
   kind create cluster --name "${CLUSTER_NAME}" --config "${CONFIG_FILE}" --image "${NODE_IMAGE}"
 fi
+kubectl config use-context "kind-${CLUSTER_NAME}" >/dev/null
 kubectl --context "kind-${CLUSTER_NAME}" wait --for=condition=Ready nodes --all --timeout=180s
