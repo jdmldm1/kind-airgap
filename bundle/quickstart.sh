@@ -10,4 +10,5 @@ bash "${DIR}/scripts/03-init-zarf.sh"
 echo
 echo "Cluster '${CLUSTER_NAME}' is ready and Zarf is initialized."
 echo "Bundled tools: export PATH=\"${DIR}/bin:\$PATH\""
-echo "Tear down:     ${DIR}/teardown.sh ${CLUSTER_NAME}"
+echo "Persist PATH:  ${DIR}/install-path.sh"
+echo "Tear down:    ${DIR}/teardown.sh ${CLUSTER_NAME}"
