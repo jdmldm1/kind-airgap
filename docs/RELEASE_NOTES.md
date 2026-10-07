@@ -1,22 +1,20 @@
-# Airgap Kind & Zarf Offline Release
+# Airgap Kind & Zarf
 
-This release provides self-contained, airgap-ready distributions for deploying and interconnecting Kubernetes in Docker (Kind) clusters with Defense Unicorns Zarf in strictly offline / air-gapped environments.
+Self-contained bundles for running Kind clusters and Zarf with no internet access.
 
-### Included Distribution Archives
-- **`airgap-kind-zarf-linux-amd64.tar.gz`** (~841 MB) — Full offline Kind + Zarf + Zarf init bundle for Linux amd64
-- **`airgap-kind-zarf-windows-amd64.tar.gz`** (~842 MB) — Full offline Kind + Zarf + Zarf init bundle for Windows amd64
-- **`zarf-package-airgap-kind-amd64-0.33.0.tar.zst`** (~411 MB) — Standalone Zarf package (for hosts with existing Docker & Zarf)
-- **`SHA256SUMS.txt`** — SHA256 checksum manifest for all release artifacts
+### Artifacts
+- `airgap-kind-zarf-linux-amd64.tar.gz`: Kind, kubectl, Zarf, node image and Zarf init package for Linux amd64
+- `airgap-kind-zarf-windows-amd64.tar.gz`: the same for Windows amd64, with PowerShell, batch and Git Bash launchers
+- `zarf-package-airgap-kind-amd64-0.33.0.tar.zst`: Zarf package that provisions Kind clusters on hosts that already have Docker and Zarf
+- `SHA256SUMS.txt`: checksums for the artifacts above
 
-### Bundled Components & Versions
-- **Kind CLI**: `v0.33.0`
-- **Kubernetes Node Image**: `kindest/node:v1.37.0` (Kubernetes `v1.37.0`)
-- **Kubectl CLI**: `v1.37.1`
-- **Zarf CLI**: `v0.87.0`
-- **Zarf Init Package**: `zarf-init-amd64-v0.87.0.tar.zst`
+### Versions
+- Kind `v0.33.0`
+- Kubernetes node image `kindest/node:v1.37.0`
+- kubectl `v1.37.1`
+- Zarf `v0.87.0` and Zarf init package `v0.87.0`
 
-### Key Features
-- 🚀 **1-Command Offline Quickstart**: Preloaded images, binaries, and automatic Zarf initialization (`./quickstart.sh` or `.\quickstart.ps1`).
-- 🌐 **Multi-Cluster Orchestration (1-to-15+)**: Provisions multiple interconnected Kind clusters with non-conflicting host ports (Kube API, HTTP, HTTPS), direct Docker bridge routing, and CoreDNS cross-cluster resolution (`<service>.<namespace>.<cluster-name>.mesh`).
-- 📦 **Config Bundle Auto-Provisioning**: Ingests `.zip` or `.tar.gz` archives of Kind configs and automatically bootstraps and meshes all clusters defined within (`--archive configs.zip`).
-- 🛡️ **Zero Outbound Access Required**: 100% air-gap tested and compliant.
+### Features
+- One-command quickstart: load the node image, create a cluster and initialize Zarf (`./quickstart.sh`, `.\quickstart.ps1`).
+- Up to 15 interconnected clusters with non-conflicting host ports and subnets, cross-cluster routes and `<cluster>.mesh` DNS (`multi-cluster up | test | down`).
+- Provision clusters from an archive of Kind configs (`--archive configs.zip`).

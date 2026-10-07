@@ -1,0 +1,8 @@
+# file  sha256  url
+kind-linux-amd64                 aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d  https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+kind-windows-amd64.exe           4b22adaa135368c5a465d56bbd8e520cbea87272a06ca00b6078e7b81515c9fc  https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-windows-amd64
+kubectl-linux-amd64              65691ff77eb6fa44c908b77a1082c9f092c3b9733b5cefabec0d1104890e21a8  https://dl.k8s.io/release/v1.37.1/bin/linux/amd64/kubectl
+kubectl-windows-amd64.exe        14b93c4916a6f37a06fbc1f46b0a1d2404c4f9741be09f00d6caf8af3b05f1d3  https://dl.k8s.io/release/v1.37.1/bin/windows/amd64/kubectl.exe
+zarf-linux-amd64                 50c344ee06bcd968e4464d50beb3c508ed784066297598a019db8a4d8eeff0cd  https://github.com/zarf-dev/zarf/releases/download/v0.87.0/zarf_v0.87.0_Linux_amd64
+zarf-windows-amd64.exe           4c024a98ad4a98a7703c07e9cd6b988d4eda3a1a88fc9e25c51fae7c9239cc2c  https://github.com/zarf-dev/zarf/releases/download/v0.87.0/zarf_v0.87.0_Windows_amd64.exe
+zarf-init-amd64-v0.87.0.tar.zst  02281d04558ba0775dde7213166f094e5e183d8aa61033525ed21f3d706400b1  https://github.com/zarf-dev/zarf/releases/download/v0.87.0/zarf-init-amd64-v0.87.0.tar.zst

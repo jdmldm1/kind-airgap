@@ -1,3 +1,0 @@
-cdcd5bbaf3ff5a1ac4bdb0849aaf8bfeef13769b9243d93242fdcb230c86381a  airgap-kind-zarf-linux-amd64.tar.gz
-0dfe10dd29f74f530b56f046d9fd9a704005de82409d8e3180f5ea588b51f125  airgap-kind-zarf-windows-amd64.tar.gz
-f3b2618f72b2f729623ad6187d15b0b356d061f94870ab077ecc3b244a223590  zarf-package-airgap-kind-amd64-0.33.0.tar.zst

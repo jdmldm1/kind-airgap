@@ -1,82 +1,75 @@
+# Kind-Box
 
-airgap packages for bootstrapping Kubernetes environments with **Kind** and **Zarf**.
+Airgap bundles for running [Kind](https://kind.sigs.k8s.io/) clusters and [Zarf](https://zarf.dev/) with no internet access.
 
+| Release artifact | Use it when |
+|---|---|
+| `airgap-kind-zarf-linux-amd64.tar.gz` | Linux host: Kind, kubectl, Zarf, node image and Zarf init package |
+| `airgap-kind-zarf-windows-amd64.tar.gz` | Windows host: the same, with PowerShell and batch launchers |
+| `zarf-package-airgap-kind-amd64-0.33.0.tar.zst` | Host that already has Docker and Zarf: deploy Kind clusters as a Zarf package |
+| `SHA256SUMS.txt` | Checksums for the artifacts above |
 
-| Archive | Target Host OS | Target Arch | File Size | SHA256 Checksum |
-|---|---|---|---|---|
-| [`airgap-kind-zarf-linux-amd64.tar.gz`](../../releases) | Linux | `amd64` (x86_64) | ~841 MB | `cdcd5bbaf3ff5a1ac4bdb0849aaf8bfeef13769b9243d93242fdcb230c86381a` |
-| [`airgap-kind-zarf-windows-amd64.tar.gz`](../../releases) | Windows | `amd64` (x86_64) | ~842 MB | `0dfe10dd29f74f530b56f046d9fd9a704005de82409d8e3180f5ea588b51f125` |
-| [`zarf-package-airgap-kind-amd64-0.33.0.tar.zst`](../../releases) | Linux & Windows | `amd64` | ~411 MB | `f3b2618f72b2f729623ad6187d15b0b356d061f94870ab077ecc3b244a223590` |
+Bundled versions: Kind `v0.33.0`, Kubernetes node `v1.37.0`, kubectl `v1.37.1`, Zarf `v0.87.0`.
 
----
+## Quick start
 
-## Whats included
-
-| Component | Version | Description |
-|---|---|---|
-| **Kind CLI** | `v0.33.0` | CLI to manage local Kubernetes clusters inside container runtimes |
-| **Kubernetes Node Image** | `v1.37.0` | `kindest/node:v1.37.0` container image tarball with control plane, etcd, CNI, storage |
-| **Kubectl CLI** | `v1.37.1` | Kubernetes control CLI |
-| **Zarf CLI** | `v0.87.0` | Airgap packaging, deployment, and delivery engine |
-| **Zarf Init Package** | `v0.87.0` | Complete offline package containing Zarf injector, internal Docker registry, and agent |
-
-
-### Usage: Linux
+Linux:
 
 ```bash
-tar -xzf airgap-kind-zarf-linux-amd64.tar.gz
-cd airgap-kind-zarf-linux-amd64
-
-# provision from an archive of Kind YAML configs (.zip, .tar, .tar.gz, .tgz):
-./multi-cluster.sh up --archive ./my-kind-configs.zip
-
-# Or spin up named clusters (e.g. mgmt and two workloads):
-./multi-cluster.sh up --clusters mgmt,workload-1,workload-2
-
-# Or spin up by count with Zarf initialized on the first cluster (hub registry):
-./multi-cluster.sh up --count 3 --init-zarf first
-
-# Teardown all clusters (or by archive: ./multi-cluster.sh down --archive ./my-kind-configs.zip):
-./multi-cluster.sh down
+tar -xzf airgap-kind-zarf-linux-amd64.tar.gz && cd airgap-kind-zarf-linux-amd64
+./quickstart.sh                              # one cluster with Zarf initialized
+./multi-cluster.sh up --count 3              # or several interconnected clusters
 ```
 
-### Usage: Windows (PowerShell / CMD)
+Windows:
 
 ```powershell
-tar -xzf airgap-kind-zarf-windows-amd64.tar.gz
-cd airgap-kind-zarf-windows-amd64
-
-# provision from an archive of Kind YAML configs (.zip, .tar, .tar.gz, .tgz):
-.\multi-cluster.ps1 up -Archive .\my-kind-configs.zip
-
-# Or spin up named clusters in PowerShell:
-.\multi-cluster.ps1 up -Clusters @("mgmt", "workload-1", "workload-2")
-
-# Or spin up by count with Zarf initialized on the primary cluster:
-.\multi-cluster.ps1 up -Count 3 -InitZarf first
-
-# Teardown all clusters (or by archive: .\multi-cluster.ps1 down -Archive .\my-kind-configs.zip):
-.\multi-cluster.ps1 down
+tar -xzf airgap-kind-zarf-windows-amd64.tar.gz; cd airgap-kind-zarf-windows-amd64
+.\quickstart.ps1
+.\multi-cluster.ps1 up -Count 3
 ```
 
-### Usage: Standalone Zarf Package Deployment for environments already with Docker, Zarf, and `zarf-init`
+Zarf package:
 
 ```bash
-# 1. Deploy 1 cluster
-zarf package deploy dist/zarf-package-airgap-kind-amd64-0.33.0.tar.zst --confirm
-
-# 2. Or deploy N interconnected clusters (e.g., 3 clusters)
-zarf package deploy dist/zarf-package-airgap-kind-amd64-0.33.0.tar.zst \
-  --set CLUSTER_COUNT=3 \
-  --confirm
-
-# 3. Immediately init Zarf into the active cluster with your existing init package:
-zarf init --confirm
+zarf package deploy zarf-package-airgap-kind-amd64-0.33.0.tar.zst --set CLUSTER_COUNT=3 --confirm
 ```
 
-### Building from Source:
+Full usage: [Linux bundle](docs/README-linux.md), [Windows bundle](docs/README-windows.md), [Zarf package](docs/zarf-package.md).
+
+## Repository layout
+
+```
+bundle/          source for the bundles and the Zarf package (scripts, configs, launchers, zarf.yaml)
+docs/            READMEs shipped inside each bundle, Zarf package docs, release notes
+tests/           end-to-end tests against built artifacts
+deps.txt         pinned download URLs and SHA256 checksums
+build.sh         build on Linux, WSL or CI
+build.ps1        build on Windows
+```
+
+## Building
+
+Requires Docker (to export the node image) and network access. Artifacts are written to `dist/`.
+
 ```bash
-cd packages/airgap-kind
-zarf package create . --confirm --output ../../dist
+./build.sh                                   # Linux / WSL
 ```
 
+```powershell
+.\build.ps1                                  # Windows
+```
+
+## Testing
+
+The end-to-end tests extract the built bundle into a temp directory and exercise the quickstart, multi-cluster (from an archive of configs) and Zarf package paths, deleting every cluster they create. They bind host ports 80/443 and 7441+, so stop anything using those first.
+
+```bash
+./tests/e2e.sh                               # Linux / WSL
+```
+
+```powershell
+.\tests\e2e.ps1                              # Windows
+```
+
+Releases are built and published by `.github/workflows/release.yml` on `v*` tags.

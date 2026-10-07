@@ -1,150 +1,76 @@
-# Airgap Kind & Zarf Offline Distribution (Linux amd64)
+# Airgap Kind & Zarf (Linux amd64)
 
-This package contains everything required to bootstrap single or multi-cluster Kubernetes environments with **Kind** and initialize **Zarf** in an isolated, air-gapped environment without any internet access.
+Everything needed to run Kind clusters and initialize Zarf on a host with no internet access.
 
-## Included Components & Versions
+| Component | Version |
+|---|---|
+| Kind CLI | `v0.33.0` |
+| Kubernetes node image | `kindest/node:v1.37.0` |
+| kubectl | `v1.37.1` |
+| Zarf CLI | `v0.87.0` |
+| Zarf init package | `v0.87.0` |
 
-| Component | Version | Architecture | Description |
-|---|---|---|---|
-| **Kind CLI** | `v0.33.0` | `linux/amd64` | Kubernetes in Docker node manager CLI |
-| **Kubernetes Node Image** | `v1.37.0` | `linux/amd64` | `kindest/node:v1.37.0` preloaded image tarball |
-| **Kubectl CLI** | `v1.37.1` | `linux/amd64` | Official Kubernetes control CLI |
-| **Zarf CLI** | `v0.87.0` | `linux/amd64` | Airgap Kubernetes packaging & delivery tool |
-| **Zarf Init Package** | `v0.87.0` | `amd64` | Complete offline bundle with Zarf registry, agent, injector |
+Requires Linux x86_64 with Docker (20.10+) or Podman (4.0+) running.
 
-## Directory Layout
+## Layout
 
 ```
-.
-├── bin/
-│   ├── kind                     # Kind binary
-│   ├── zarf                     # Zarf binary
-│   └── kubectl                  # Kubectl binary
-├── images/
-│   └── kindest-node-v1.37.0.tar # Exported node container image (Kubernetes v1.37.0)
-├── zarf-packages/
-│   └── zarf-init-amd64-v0.87.0.tar.zst # Zarf init package
-├── configs/
-│   ├── kind-cluster.yaml        # Single-node cluster config (ports 80 & 443 forwarded)
-│   └── kind-cluster-multi-node.yaml # 3-node HA cluster config (1 CP + 2 Workers)
-├── scripts/
-│   ├── 01-load-images.sh        # Loads node image into Docker or Podman
-│   ├── 02-create-cluster.sh     # Provisions a single Kind cluster
-│   ├── 03-init-zarf.sh          # Initializes Zarf into the active cluster
-│   ├── quickstart.sh            # Runs 01, 02, and 03 in one go
-│   ├── teardown.sh              # Deletes a single cluster
-│   ├── multi-cluster-up.sh      # Provisions 1-to-N interconnected clusters with exposed ports
-│   ├── multi-cluster-down.sh    # Tears down multi-cluster environments
-│   └── multi-cluster-test.sh    # Verifies cross-cluster DNS & connectivity
-├── quickstart.sh                # Root convenience single-cluster bootstrap
-├── teardown.sh                  # Root convenience teardown script
-├── multi-cluster.sh             # Root multi-cluster CLI (up | down | test)
-└── sha256sums.txt               # Verification checksums for all files
+bin/                    kind, kubectl, zarf
+images/                 kindest/node image archive
+zarf-packages/          Zarf init package
+configs/                kind-cluster.yaml (1 node, ports 80/443), kind-cluster-multi-node.yaml (1 + 2 workers)
+scripts/                individual steps used by the launchers below
+quickstart.sh           load image, create cluster, init Zarf
+teardown.sh             delete a cluster
+multi-cluster.sh        up | down | test for interconnected clusters
+sha256sums.txt          checksums for every file (sha256sum -c sha256sums.txt)
 ```
 
-## Prerequisites
-
-On the target airgap host:
-1. Linux x86_64 (`linux/amd64`).
-2. **Docker** (`docker >= 20.10`) or **Podman** (`podman >= 4.0`) installed and running.
-
----
-
-## 🚀 Multi-Cluster Provisioning & Interconnect (One-to-Many)
-
-To rapidly spin up multiple interconnected clusters that can communicate with each other and have dedicated exposed ports:
-
-### 1. Provision 1-to-N Clusters
-
-You can specify cluster names or a count:
+## Single cluster
 
 ```bash
-# Provision clusters from an archive (.zip, .tar, .tar.gz, .tgz) of Kind YAML configs:
-./multi-cluster.sh up --archive ./my-kind-configs.zip
+tar -xzf airgap-kind-zarf-linux-amd64.tar.gz
+cd airgap-kind-zarf-linux-amd64
 
-# Provision named clusters (e.g. mgmt and two workload clusters):
+./quickstart.sh                                   # cluster "airgap-cluster" with Zarf
+./quickstart.sh dev configs/kind-cluster-multi-node.yaml
+
+export PATH="$PWD/bin:$PATH"
+kubectl get nodes
+zarf tools get-creds
+
+./teardown.sh                                     # or: ./teardown.sh dev
+```
+
+Run the steps separately with `scripts/01-load-images.sh`, `scripts/02-create-cluster.sh [name] [config]` and `scripts/03-init-zarf.sh`.
+
+## Multiple interconnected clusters
+
+```bash
+./multi-cluster.sh up                                         # c1, c2
 ./multi-cluster.sh up --clusters mgmt,workload-1,workload-2
+./multi-cluster.sh up --count 3 --init-zarf first
+./multi-cluster.sh up --archive ./my-kind-configs.zip         # .zip, .tar, .tar.gz, .tgz
 
-# Or provision by count:
-./multi-cluster.sh up --count 3
-
-# With automated Zarf initialization on the primary hub cluster:
-./multi-cluster.sh up --clusters mgmt,workload-1 --init-zarf first
+./multi-cluster.sh test                                       # cross-cluster checks, non-zero exit on failure
+./multi-cluster.sh down                                       # deletes the clusters created by "up"
+./multi-cluster.sh down --all                                 # deletes every Kind cluster on the host
 ```
 
-### Deterministic Port & Subnet Matrix
+Each cluster gets its own ports and subnets (up to 15 clusters):
 
-The multi-cluster orchestrator automatically prevents port collisions and subnet overlaps:
+| # | API | HTTP | HTTPS | NodePort | Pod subnet | Service subnet |
+|---|---|---|---|---|---|---|
+| 1 | 6441 | 8081 | 8441 | 30100 | 10.241.0.0/16 | 10.91.0.0/16 |
+| 2 | 6442 | 8082 | 8442 | 30200 | 10.242.0.0/16 | 10.92.0.0/16 |
+| N | 6440+N | 8080+N | 8440+N | 30000+100N | 10.(240+N).0.0/16 | 10.(90+N).0.0/16 |
 
-| Cluster Index | Cluster Name | Kube API Port | Ingress HTTP | Ingress HTTPS | NodePort Slice | Pod Subnet | Service Subnet |
-|---|---|---|---|---|---|---|---|
-| **1** | `c1` / `mgmt` | `6441` | `8081` | `8441` | `30100` | `10.241.0.0/16` | `10.91.0.0/16` |
-| **2** | `c2` / `workload-1` | `6442` | `8082` | `8442` | `30200` | `10.242.0.0/16` | `10.92.0.0/16` |
-| **3** | `c3` / `workload-2` | `6443` | `8083` | `8443` | `30300` | `10.243.0.0/16` | `10.93.0.0/16` |
-| **$N$** | `cluster-$N$` | `6440+N` | `8080+N` | `8440+N` | `30000+100*N` | `10.240+N.0.0/16`| `10.90+N.0.0/16`|
+Change the starting ports with `--base-api`, `--base-http` and `--base-https`.
 
-### How Cross-Cluster Communication Works
+How the clusters reach each other:
 
-1. **Docker Shared Bridge Network**: All Kind nodes run on the unified `kind` bridge network. Container names (e.g., `mgmt-control-plane`) resolve natively inside Docker.
-2. **Inter-Cluster Kernel Routing**: Static routes are automatically injected into each node's network namespace (`ip route add <dst-pod-net> via <dst-node-ip> dev eth0`). Pods in one cluster can route directly to Pods or Services in another cluster without NAT.
-3. **CoreDNS Cross-Cluster Mesh (`*.mesh`)**: CoreDNS on each cluster is configured with a mesh hosts block. Pods in any cluster can resolve other clusters by name:
-   - `http://mgmt.mesh:80`
-   - `http://workload-1.mesh:30200`
-4. **Host Port Forwarding**: The host workstation can directly access any cluster's API (`127.0.0.1:644x`), HTTP Ingress (`http://localhost:808x`), or HTTPS Ingress (`https://localhost:844x`).
+- Static routes on every node send other clusters' pod and service subnets to that cluster's node over the shared `kind` Docker network.
+- CoreDNS in every cluster resolves `<cluster>.mesh` to that cluster's node, e.g. `http://mgmt.mesh:30100`.
+- From the host, each cluster is at `127.0.0.1:<API port>`, `http://localhost:<HTTP port>` and `https://localhost:<HTTPS port>`.
 
-### 2. Test Cross-Cluster Connectivity
-
-```bash
-./multi-cluster.sh test
-```
-
-### 3. Switch Between Clusters
-
-```bash
-kubectl config use-context kind-mgmt
-kubectl config use-context kind-workload-1
-```
-
-### 4. Tear Down Multi-Cluster Environment
-
-```bash
-./multi-cluster.sh down
-```
-
----
-
-## 🛠 Single Cluster Bootstrap
-
-For a single standalone cluster:
-
-```bash
-# 1. Run single-cluster quickstart
-./quickstart.sh
-
-# 2. Add binaries to current shell PATH
-export PATH="$(pwd)/bin:$PATH"
-
-# 3. Verify
-kubectl get nodes -o wide
-zarf package list
-
-# 4. Cleanup
-./teardown.sh
-```
-
----
-
-## Interacting with Zarf in Airgap
-
-- **Inspect Zarf Service Credentials**:
-  ```bash
-  zarf tools get-creds
-  ```
-- **Access Zarf Registry**:
-  ```bash
-  zarf connect registry
-  ```
-- **Deploy Offline Zarf Packages**:
-  ```bash
-  zarf package deploy ./my-package-amd64.tar.zst --confirm
-  ```
+Configs from `--archive` keep their own node layout; a name, non-conflicting networking and the bundled node image are added when missing. The topology is written to `configs/generated/topology.txt`.

@@ -37,29 +37,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Maximize Build Disk Space
-        run: |
-          echo "Initial disk space:"
-          df -h
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "/usr/local/share/boost"
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          echo "Cleaned disk space:"
-          df -h
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
 
-      - name: Run Build Script
-        run: |
-          chmod +x scripts/build-ci.sh
-          ./scripts/build-ci.sh
+      - name: Build
+        run: bash build.sh
 
-      - name: Verify Built Artifacts
-        run: |
-          echo "=== Built Artifacts in dist/ ==="
-          ls -lh dist/
-          echo ""
-          echo "=== SHA256 Checksums ==="
-          cat dist/SHA256SUMS.txt
+      - name: List artifacts
+        run: ls -lh dist/
 
       - name: Determine Release Tag
         id: tag
@@ -72,7 +57,6 @@ jobs:
             TAG="v0.33.0"
           fi
           echo "RELEASE_TAG=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "Target Release Tag: ${TAG}"
 
       - name: Publish GitHub Release
         env:
@@ -92,16 +76,12 @@ jobs:
           NOTES_FILE="docs/RELEASE_NOTES.md"
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Release $RELEASE_TAG already exists. Uploading assets..."
             gh release upload "$RELEASE_TAG" dist/* --clobber
             gh release edit "$RELEASE_TAG" --notes-file "$NOTES_FILE" "${EXTRA_FLAGS[@]}"
           else
-            echo "Creating release $RELEASE_TAG..."
             gh release create "$RELEASE_TAG" dist/* \
               --title "Airgap Kind & Zarf ${RELEASE_TAG}" \
               --notes-file "$NOTES_FILE" \
               --target "$GITHUB_SHA" \
               "${EXTRA_FLAGS[@]}"
           fi
-
-          echo "Release successfully published: $RELEASE_TAG"

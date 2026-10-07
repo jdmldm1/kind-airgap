@@ -1,0 +1,80 @@
+kind: ZarfPackageConfig
+metadata:
+  name: airgap-kind
+  description: Offline Kind cluster provisioner (single cluster or multi-cluster mesh). Does not include Zarf or the Zarf init package.
+  version: "0.33.0"
+  architecture: amd64
+
+variables:
+  - name: CLUSTER_NAME
+    description: Name of the Kind cluster (single-cluster mode)
+    default: airgap-cluster
+  - name: CLUSTER_COUNT
+    description: Number of clusters; above 1 provisions an interconnected mesh with non-conflicting ports
+    default: "1"
+  - name: BASE_API_PORT
+    description: First host port for API servers (multi-cluster mode)
+    default: "6441"
+  - name: BASE_HTTP_PORT
+    description: First host port for HTTP ingress (multi-cluster mode)
+    default: "8081"
+  - name: BASE_HTTPS_PORT
+    description: First host port for HTTPS ingress (multi-cluster mode)
+    default: "8441"
+  - name: CONFIGS_ARCHIVE
+    description: Optional .zip, .tar, .tar.gz or .tgz archive of Kind configs to provision instead
+    default: ""
+
+components:
+  - name: kind-assets
+    required: true
+    description: Kind node image, cluster configs and provisioning scripts
+    files:
+      - source: images/kindest-node-v1.37.0.tar
+        target: kind-env/images/kindest-node-v1.37.0.tar
+      - source: configs/
+        target: kind-env/configs
+      - source: scripts/
+        target: kind-env/scripts
+
+  - name: kind-linux
+    required: true
+    description: Kind and kubectl for Linux, then cluster provisioning
+    only:
+      localOS: linux
+    files:
+      - source: bin/kind
+        target: kind-env/bin/kind
+        executable: true
+      - source: bin/kubectl
+        target: kind-env/bin/kubectl
+        executable: true
+    actions:
+      onDeploy:
+        after:
+          - cmd: bash kind-env/scripts/zarf-deploy.sh
+            description: Provisioning Kind cluster(s)
+      onRemove:
+        before:
+          - cmd: bash kind-env/scripts/zarf-remove.sh
+            description: Deleting Kind cluster(s)
+
+  - name: kind-windows
+    required: true
+    description: Kind and kubectl for Windows, then cluster provisioning
+    only:
+      localOS: windows
+    files:
+      - source: bin/kind.exe
+        target: kind-env/bin/kind.exe
+      - source: bin/kubectl.exe
+        target: kind-env/bin/kubectl.exe
+    actions:
+      onDeploy:
+        after:
+          - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File kind-env/scripts/zarf-deploy.ps1
+            description: Provisioning Kind cluster(s)
+      onRemove:
+        before:
+          - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File kind-env/scripts/zarf-remove.ps1
+            description: Deleting Kind cluster(s)

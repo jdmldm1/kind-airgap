@@ -1,11 +1,9 @@
-# Build outputs and artifact staging
-/dist/
 /build/
+/dist/
 /downloads/
+bundle/configs/generated/
+bundle/configs/imported/
 
-# Large binaries, tarballs, and container image archives (>100MB GitHub limit)
-packages/airgap-kind/images/
-packages/airgap-kind/bin/
 *.tar
 *.tar.gz
 *.tar.zst
@@ -13,12 +11,6 @@ packages/airgap-kind/bin/
 *.zip
 *.exe
 
-# Keep scripts and batch files
-!*.sh
-!*.ps1
-!*.bat
-
-# OS and Editor artifacts
 .DS_Store
 Thumbs.db
 *.log
