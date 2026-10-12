@@ -2,7 +2,7 @@ kind: ZarfPackageConfig
 metadata:
   name: airgap-kind
   description: Offline Kind cluster provisioner (single cluster or multi-cluster mesh). Does not include Zarf or the Zarf init package.
-  version: "0.33.0"
+  version: "0.33.2"
   architecture: amd64
 
 variables:
