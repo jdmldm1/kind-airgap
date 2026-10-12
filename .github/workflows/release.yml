@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release Tag (e.g. v0.33.0)'
+        description: 'Release Tag (e.g. v0.33.2)'
         required: false
-        default: 'v0.33.0'
+        default: 'v0.33.2'
         type: string
       draft:
         description: 'Create draft release'
@@ -56,7 +56,7 @@ jobs:
           elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
           else
-            TAG="v0.33.0"
+            TAG="v0.33.2"
           fi
           echo "RELEASE_TAG=${TAG}" >> "$GITHUB_OUTPUT"
 
