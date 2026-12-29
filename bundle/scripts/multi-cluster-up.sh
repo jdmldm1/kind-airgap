@@ -30,39 +30,56 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -a|--archive) ARCHIVE="$2"; shift 2 ;;
-    -c|--clusters) IFS=',' read -r -a NAMES <<< "$2"; shift 2 ;;
-    -n|--count) COUNT="$2"; shift 2 ;;
-    --base-api) BASE_API_PORT="$2"; shift 2 ;;
-    --base-http) BASE_HTTP_PORT="$2"; shift 2 ;;
-    --base-https) BASE_HTTPS_PORT="$2"; shift 2 ;;
-    --init-zarf) INIT_ZARF="$2"; shift 2 ;;
-    -h|--help) usage ;;
-    *) echo "Unknown option: $1" >&2; usage 1 ;;
+    -a | --archive)
+      ARCHIVE="$2"; shift 2
+      ;;
+    -c | --clusters)
+      IFS=',' read -r -a NAMES <<<"$2"; shift 2
+      ;;
+    -n | --count)
+      COUNT="$2"; shift 2
+      ;;
+    --base-api)
+      BASE_API_PORT="$2"; shift 2
+      ;;
+    --base-http)
+      BASE_HTTP_PORT="$2"; shift 2
+      ;;
+    --base-https)
+      BASE_HTTPS_PORT="$2"; shift 2
+      ;;
+    --init-zarf)
+      INIT_ZARF="$2"; shift 2
+      ;;
+    -h | --help) usage ;;
+    *)
+      echo "Unknown option: $1" >&2
+      usage 1
+      ;;
   esac
 done
 
-case "${INIT_ZARF}" in none|first|all) ;; *) die "--init-zarf must be none, first or all" ;; esac
+case "${INIT_ZARF}" in none | first | all) ;; *) die "--init-zarf must be none, first or all" ;; esac
 
 CLUSTERS=()
 declare -A CONFIG API_PORT HTTP_PORT HTTPS_PORT NODE_PORT POD_SUBNET SVC_SUBNET NODE_IP
 
 add_cluster() {
-  local name="$1" i=$(( ${#CLUSTERS[@]} + 1 ))
-  (( i <= 15 )) || die "at most 15 clusters are supported"
+  local name="$1" i=$((${#CLUSTERS[@]} + 1))
+  ((i <= 15)) || die "at most 15 clusters are supported"
   CLUSTERS+=("${name}")
   CONFIG[$name]="${GEN_DIR}/kind-${name}.yaml"
-  API_PORT[$name]=$(( BASE_API_PORT + i - 1 ))
-  HTTP_PORT[$name]=$(( BASE_HTTP_PORT + i - 1 ))
-  HTTPS_PORT[$name]=$(( BASE_HTTPS_PORT + i - 1 ))
-  NODE_PORT[$name]=$(( 30000 + i * 100 ))
-  POD_SUBNET[$name]="10.$(( 240 + i )).0.0/16"
-  SVC_SUBNET[$name]="10.$(( 90 + i )).0.0/16"
+  API_PORT[$name]=$((BASE_API_PORT + i - 1))
+  HTTP_PORT[$name]=$((BASE_HTTP_PORT + i - 1))
+  HTTPS_PORT[$name]=$((BASE_HTTPS_PORT + i - 1))
+  NODE_PORT[$name]=$((30000 + i * 100))
+  POD_SUBNET[$name]="10.$((240 + i)).0.0/16"
+  SVC_SUBNET[$name]="10.$((90 + i)).0.0/16"
 }
 
 write_config() {
   local n="$1"
-  cat > "${CONFIG[$n]}" <<YAML
+  cat >"${CONFIG[$n]}" <<YAML
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: ${n}
@@ -102,7 +119,7 @@ import_config() {
     else
       sed -E "s|^([[:space:]]*)-([[:space:]]*)role:(.*)$|&\n\1 \2image: ${NODE_IMAGE}|" "${src}"
     fi
-  } > "${CONFIG[$n]}"
+  } >"${CONFIG[$n]}"
 }
 
 bash "${SCRIPT_DIR}/01-load-images.sh"
@@ -132,9 +149,9 @@ if [[ -n "${ARCHIVE}" ]]; then
     import_config "$f" "$n"
   done
 else
-  if (( COUNT > 0 )); then
+  if ((COUNT > 0)); then
     NAMES=()
-    for (( i = 1; i <= COUNT; i++ )); do NAMES+=("cluster-$i"); done
+    for ((i = 1; i <= COUNT; i++)); do NAMES+=("cluster-$i"); done
   elif [[ ${#NAMES[@]} -eq 0 ]]; then
     NAMES=(c1 c2)
   fi
@@ -178,7 +195,7 @@ for n in "${CLUSTERS[@]}"; do
         skip && /^ *\}$/ { skip = 0; next }
         skip { next }
         /kubernetes cluster\.local/ { printf "        hosts { # mesh\n%s            fallthrough\n        }\n", ENVIRON["HOSTS"] }
-        { print }' > "${corefile}"
+        { print }' >"${corefile}"
   kubectl --context "$ctx" -n kube-system create configmap coredns --from-file=Corefile="${corefile}" \
     --dry-run=client -o yaml | kubectl --context "$ctx" apply -f - >/dev/null
   kubectl --context "$ctx" -n kube-system rollout restart deployment/coredns >/dev/null

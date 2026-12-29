@@ -1,8 +1,8 @@
 param([string[]]$Clusters = @())
 . (Join-Path $PSScriptRoot "common.ps1")
 
-$Clusters = Split-Names $Clusters
-if ($Clusters.Count -eq 0) { $Clusters = Get-GeneratedClusters }
+$Clusters = Split-Name $Clusters
+if ($Clusters.Count -eq 0) { $Clusters = Get-GeneratedCluster }
 if ($Clusters.Count -lt 2) { throw "Need at least two clusters to test (found: $($Clusters -join ', '))." }
 
 $cli = Get-ContainerCli

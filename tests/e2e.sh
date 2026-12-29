@@ -10,9 +10,14 @@ ZARF_PKG="$(ls "${DIST}"/zarf-package-airgap-kind-amd64-*.tar.zst)"
 CLUSTERS=(e2e-single e2e-a e2e-b e2e-zarf cluster-1 cluster-2)
 PORTS=(--base-api 7441 --base-http 7081 --base-https 7541)
 
-step() { echo; echo "== $*"; }
-fail() { echo "FAIL: $*" >&2; exit 1; }
-has_cluster() { kind get clusters 2>/dev/null | grep -qx "$1"; }
+step() {
+  echo
+  echo "== $*"
+}
+fail() {
+  echo "FAIL: $*" >&2; exit 1
+}
+has_cluster() { grep -qx "$1" < <(kind get clusters 2>/dev/null); }
 
 cleanup() {
   for c in "${CLUSTERS[@]}"; do
@@ -43,7 +48,7 @@ kubectl --context kind-e2e-single -n zarf wait --for=condition=Available deploym
 step "Multi-cluster from archive"
 mkdir -p "${WORK}/configs"
 for n in e2e-a e2e-b; do
-  printf 'kind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nname: %s\nnodes:\n- role: control-plane\n' "$n" > "${WORK}/configs/$n.yaml"
+  printf 'kind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nname: %s\nnodes:\n- role: control-plane\n' "$n" >"${WORK}/configs/$n.yaml"
 done
 tar -czf "${WORK}/configs.tar.gz" -C "${WORK}/configs" .
 "${BUNDLE}/multi-cluster.sh" up --archive "${WORK}/configs.tar.gz" "${PORTS[@]}"

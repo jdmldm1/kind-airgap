@@ -16,7 +16,7 @@ function Invoke-Checked([string]$What, [scriptblock]$Command) {
     if ($LASTEXITCODE -ne 0) { throw "$What failed (exit code $LASTEXITCODE)" }
 }
 
-function Get-Clusters {
+function Get-ClusterName {
     @(& kind get clusters 2>$null | Where-Object { $_ })
 }
 
@@ -27,7 +27,7 @@ function Assert([bool]$Condition, [string]$Message) {
 New-Item -ItemType Directory -Force -Path $Work | Out-Null
 Invoke-Checked "Extracting bundle" { & "$env:SystemRoot\System32\tar.exe" -xzf (Join-Path $Dist "airgap-kind-zarf-windows-amd64.tar.gz") -C $Work }
 $env:PATH = "$Bundle\bin;$env:PATH"
-foreach ($c in $Clusters) { Assert ((Get-Clusters) -notcontains $c) "cluster $c already exists; delete it first" }
+foreach ($c in $Clusters) { Assert ((Get-ClusterName) -notcontains $c) "cluster $c already exists; delete it first" }
 
 try {
     Step "Bundle checksums"
@@ -52,7 +52,7 @@ try {
     Invoke-Checked "multi-cluster.bat up" { & cmd /c "`"$Bundle\multi-cluster.bat`" up -Archive `"$archive`" -BaseApiPort 7441 -BaseHttpPort 7081 -BaseHttpsPort 7541" }
     Invoke-Checked "multi-cluster test" { & (Join-Path $Bundle "multi-cluster.ps1") test }
     & (Join-Path $Bundle "multi-cluster.ps1") down -Archive $archive
-    Assert ((Get-Clusters | Where-Object { $_ -in "e2e-a", "e2e-b" }).Count -eq 0) "archive clusters not deleted"
+    Assert ((Get-ClusterName | Where-Object { $_ -in "e2e-a", "e2e-b" }).Count -eq 0) "archive clusters not deleted"
 
     Step "Zarf package: single cluster"
     $zarfDir = Join-Path $Work "zarf-single"
@@ -60,9 +60,9 @@ try {
     Push-Location $zarfDir
     try {
         Invoke-Checked "zarf package deploy" { & zarf package deploy $ZarfPkg --set CLUSTER_NAME=e2e-zarf --confirm }
-        Assert ((Get-Clusters) -contains "e2e-zarf") "e2e-zarf not created"
+        Assert ((Get-ClusterName) -contains "e2e-zarf") "e2e-zarf not created"
         Invoke-Checked "zarf package remove" { & zarf package remove $ZarfPkg --confirm }
-        Assert ((Get-Clusters) -notcontains "e2e-zarf") "e2e-zarf not deleted"
+        Assert ((Get-ClusterName) -notcontains "e2e-zarf") "e2e-zarf not deleted"
     } finally { Pop-Location }
 
     Step "Zarf package: two clusters"
@@ -75,12 +75,12 @@ try {
         }
         Invoke-Checked "multi-cluster test" { & (Join-Path $zarfDir "kind-env\scripts\multi-cluster-test.ps1") }
         Invoke-Checked "zarf package remove" { & zarf package remove $ZarfPkg --confirm }
-        Assert ((Get-Clusters | Where-Object { $_ -in "cluster-1", "cluster-2" }).Count -eq 0) "zarf mesh clusters not deleted"
+        Assert ((Get-ClusterName | Where-Object { $_ -in "cluster-1", "cluster-2" }).Count -eq 0) "zarf mesh clusters not deleted"
     } finally { Pop-Location }
 
     Step "All end-to-end tests passed"
 } finally {
-    foreach ($c in Get-Clusters) {
+    foreach ($c in Get-ClusterName) {
         if ($c -in $Clusters) { & kind delete cluster --name $c }
     }
     Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue

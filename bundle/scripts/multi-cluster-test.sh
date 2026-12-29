@@ -3,7 +3,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 # Usage: multi-cluster-test.sh [CLUSTER...]   (default: clusters created by multi-cluster-up)
 if [[ $# -gt 0 ]]; then
-  read -r -a CLUSTERS <<< "${*//,/ }"
+  read -r -a CLUSTERS <<<"${*//,/ }"
 else
   mapfile -t CLUSTERS < <(generated_clusters)
 fi

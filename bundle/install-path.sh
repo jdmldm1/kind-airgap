@@ -8,7 +8,7 @@ MARKER="# kind-box bundled tools"
 
 case "$(basename "${SHELL:-bash}")" in
   zsh) PROFILE="${HOME}/.zshrc" ;;
-  *)   PROFILE="${HOME}/.bashrc" ;;
+  *) PROFILE="${HOME}/.bashrc" ;;
 esac
 touch "${PROFILE}"
 
@@ -18,7 +18,7 @@ sed -i.bak "\|${MARKER}|d" "${PROFILE}" && rm -f "${PROFILE}.bak"
 if [ "${1:-}" = "--remove" ]; then
   echo "Removed ${BIN} from ${PROFILE}. Open a new shell for it to take effect."
 else
-  echo "export PATH=\"${BIN}:\$PATH\" ${MARKER}" >> "${PROFILE}"
+  echo "export PATH=\"${BIN}:\$PATH\" ${MARKER}" >>"${PROFILE}"
   echo "Added ${BIN} to PATH in ${PROFILE} (kind, kubectl, zarf)."
   echo "Open a new shell (or: source ${PROFILE}) for it to take effect."
 fi

@@ -54,7 +54,7 @@ foreach ($dir in $Build, $Dist) {
 }
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 
-function New-Bundle([string]$Os, [string]$Ext) {
+function Export-Bundle([string]$Os, [string]$Ext) {
     $name = "airgap-kind-zarf-$Os-amd64"
     $dir = Join-Path $Build $name
     foreach ($sub in "bin", "images", "zarf-packages") {
@@ -100,8 +100,8 @@ function New-Bundle([string]$Os, [string]$Ext) {
     }
     Remove-Item $specPath
 }
-New-Bundle "linux" ""
-New-Bundle "windows" ".exe"
+Export-Bundle "linux" ""
+Export-Bundle "windows" ".exe"
 
 Write-Host "== Building Zarf package"
 $stage = Join-Path $Build "zarf-package"

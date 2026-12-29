@@ -6,7 +6,7 @@ param(
 
 if (-not $ConfigFile) { $ConfigFile = Join-Path $RootDir "configs\kind-cluster.yaml" }
 
-if ((Get-KindClusters) -contains $ClusterName) {
+if ((Get-KindCluster) -contains $ClusterName) {
     Write-Host "Cluster '$ClusterName' already exists."
 } else {
     & kind create cluster --name $ClusterName --config $ConfigFile --image $NodeImage

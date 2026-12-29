@@ -9,7 +9,7 @@ Airgap bundles for running [Kind](https://kind.sigs.k8s.io/) clusters and [Zarf]
 | `zarf-package-airgap-kind-amd64-0.33.0.tar.zst` | Host that already has Docker and Zarf: deploy Kind clusters as a Zarf package |
 | `SHA256SUMS.txt` | Checksums for the artifacts above |
 
-Bundled versions: Kind `v0.33.0`, Kubernetes node `v1.37.0`, kubectl `v1.37.1`, Zarf `v0.87.0`.
+Bundled versions: Kind `v0.33.0`, Kubernetes node `v1.37.0`, kubectl `v1.37.4`, Zarf `v0.87.0`.
 
 ## Quick start
 

@@ -5,9 +5,9 @@ param(
 )
 . (Join-Path $PSScriptRoot "common.ps1")
 
-$Clusters = Split-Names $Clusters
+$Clusters = Split-Name $Clusters
 if ($All) {
-    $Clusters = Get-KindClusters
+    $Clusters = Get-KindCluster
 } elseif ($Archive) {
     $archiveName = [System.IO.Path]::GetFileNameWithoutExtension($Archive) -replace '\.tar$', ''
     $dir = Join-Path $RootDir "configs\imported\$archiveName"
@@ -16,7 +16,7 @@ if ($All) {
         if ([System.IO.File]::ReadAllText($_.FullName) -match '(?m)^name:\s*([^\s#]+)') { $Matches[1] } else { $_.BaseName }
     })
 }
-if ($Clusters.Count -eq 0) { $Clusters = Get-GeneratedClusters }
+if ($Clusters.Count -eq 0) { $Clusters = Get-GeneratedCluster }
 if ($Clusters.Count -eq 0) {
     Write-Host "No clusters to delete."
     return
@@ -27,4 +27,4 @@ foreach ($name in $Clusters) {
     Assert-ExitCode "kind delete cluster $name"
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $GenDir "kind-$name.yaml")
 }
-if ((Test-Path $GenDir) -and (Get-GeneratedClusters).Count -eq 0) { Remove-Item -Recurse -Force $GenDir }
+if ((Test-Path $GenDir) -and (Get-GeneratedCluster).Count -eq 0) { Remove-Item -Recurse -Force $GenDir }

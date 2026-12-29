@@ -8,7 +8,7 @@ PORTS=(--base-api "${ZARF_VAR_BASE_API_PORT:-6441}" --base-http "${ZARF_VAR_BASE
 
 if [[ -n "${CONFIGS_ARCHIVE}" ]]; then
   bash "${SCRIPT_DIR}/multi-cluster-up.sh" --archive "${CONFIGS_ARCHIVE}" "${PORTS[@]}"
-elif (( CLUSTER_COUNT > 1 )); then
+elif ((CLUSTER_COUNT > 1)); then
   bash "${SCRIPT_DIR}/multi-cluster-up.sh" --count "${CLUSTER_COUNT}" "${PORTS[@]}"
 else
   mkdir -p "${GEN_DIR}"

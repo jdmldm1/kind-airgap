@@ -6,7 +6,7 @@ Everything needed to run Kind clusters and initialize Zarf on a host with no int
 |---|---|
 | Kind CLI | `v0.33.0` |
 | Kubernetes node image | `kindest/node:v1.37.0` |
-| kubectl | `v1.37.1` |
+| kubectl | `v1.37.4` |
 | Zarf CLI | `v0.87.0` |
 | Zarf init package | `v0.87.0` |
 

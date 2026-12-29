@@ -22,8 +22,10 @@ while read -r file sha url; do
   fi
   echo "${file}"
   curl -fsSL --retry 5 --retry-delay 2 -o "${dest}" "${url}"
-  echo "${sha}  ${dest}" | sha256sum -c --quiet - || { echo "Checksum mismatch: ${file}" >&2; exit 1; }
-done < <(tr -d '\r' < "${ROOT}/deps.txt")
+  echo "${sha}  ${dest}" | sha256sum -c --quiet - || {
+    echo "Checksum mismatch: ${file}" >&2; exit 1
+  }
+done < <(tr -d '\r' <"${ROOT}/deps.txt")
 
 if [[ ! -f "${NODE_TAR}" ]]; then
   echo "== Exporting ${NODE_IMAGE}"
@@ -39,7 +41,7 @@ mkdir -p "${DIST}"
 assemble() {
   local os="$1" ext="$2" dir="${BUILD}/airgap-kind-zarf-$1-amd64"
   mkdir -p "${dir}/bin" "${dir}/images" "${dir}/zarf-packages"
-  cp -r "${SRC}/configs" "${SRC}/scripts" "${dir}/"
+  cp -R "${SRC}/configs" "${SRC}/scripts" "${dir}/"
   cp "${SRC}"/*.sh "${dir}/"
   cp "${NODE_TAR}" "${dir}/images/"
   cp "${DOWNLOADS}/${ZARF_INIT}" "${dir}/zarf-packages/"
@@ -53,7 +55,7 @@ assemble() {
     rm "${dir}/scripts/"*.ps1
   fi
   chmod 755 "${dir}"/bin/* "${dir}"/*.sh "${dir}"/scripts/*.sh
-  (cd "${dir}" && find . -type f ! -name sha256sums.txt | sort | sed 's|^\./||' | xargs sha256sum > sha256sums.txt)
+  (cd "${dir}" && find . -type f ! -name sha256sums.txt | sort | sed 's|^\./||' | xargs sha256sum >sha256sums.txt)
   tar -C "${BUILD}" --owner=0 --group=0 --mode=go-w -czf "${DIST}/$(basename "${dir}").tar.gz" "$(basename "${dir}")"
 }
 assemble linux ""
@@ -62,7 +64,7 @@ assemble windows ".exe"
 echo "== Building Zarf package"
 STAGE="${BUILD}/zarf-package"
 mkdir -p "${STAGE}/bin" "${STAGE}/images"
-cp -r "${SRC}/zarf.yaml" "${SRC}/configs" "${SRC}/scripts" "${STAGE}/"
+cp -R "${SRC}/zarf.yaml" "${SRC}/configs" "${SRC}/scripts" "${STAGE}/"
 cp "${NODE_TAR}" "${STAGE}/images/"
 for tool in kind kubectl; do
   cp "${DOWNLOADS}/${tool}-linux-amd64" "${STAGE}/bin/${tool}"
@@ -71,6 +73,6 @@ done
 chmod 755 "${DOWNLOADS}/zarf-linux-amd64"
 "${DOWNLOADS}/zarf-linux-amd64" package create "${STAGE}" --confirm --output "${DIST}"
 
-(cd "${DIST}" && find . -maxdepth 1 -type f ! -name SHA256SUMS.txt | sort | sed 's|^\./||' | xargs sha256sum > SHA256SUMS.txt)
+(cd "${DIST}" && find . -maxdepth 1 -type f ! -name SHA256SUMS.txt | sort | sed 's|^\./||' | xargs sha256sum >SHA256SUMS.txt)
 echo "== Done"
 cat "${DIST}/SHA256SUMS.txt"

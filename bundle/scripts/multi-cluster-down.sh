@@ -19,19 +19,28 @@ EOF2
 CLUSTERS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -c|--clusters) IFS=',' read -r -a CLUSTERS <<< "$2"; shift 2 ;;
-    -a|--archive)
-      name="$(basename "$2")"; name="${name%.*}"
+    -c | --clusters)
+      IFS=',' read -r -a CLUSTERS <<<"$2"; shift 2
+      ;;
+    -a | --archive)
+      name="$(basename "$2")"
+      name="${name%.*}"
       dir="${ROOT_DIR}/configs/imported/${name%.tar}"
       [[ -d "$dir" ]] || die "no imported configs for $2"
       while IFS= read -r f; do
         n="$(sed -nE 's/^name:[[:space:]]*([^[:space:]#]+).*/\1/p' "$f" | head -n1)"
         CLUSTERS+=("${n:-$(basename "${f%.*}")}")
       done < <(find "$dir" -type f \( -name '*.yaml' -o -name '*.yml' \))
-      shift 2 ;;
-    --all) mapfile -t CLUSTERS < <(kind_clusters); shift ;;
-    -h|--help) usage ;;
-    *) echo "Unknown option: $1" >&2; usage 1 ;;
+      shift 2
+      ;;
+    --all)
+      mapfile -t CLUSTERS < <(kind_clusters); shift
+      ;;
+    -h | --help) usage ;;
+    *)
+      echo "Unknown option: $1" >&2
+      usage 1
+      ;;
   esac
 done
 

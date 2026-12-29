@@ -31,7 +31,7 @@ kind_clusters() {
 }
 
 cluster_exists() {
-  kind_clusters | grep -qx "$1"
+  grep -qx "$1" < <(kind_clusters)
 }
 
 generated_clusters() {

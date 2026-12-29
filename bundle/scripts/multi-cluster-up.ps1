@@ -1,3 +1,4 @@
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSReviewUnusedParameter", "", Justification = "Read by Add-Cluster through script scope.")]
 param(
     [string[]]$Clusters = @("c1", "c2"),
     [int]$Count = 0,
@@ -63,7 +64,7 @@ if ($Archive) {
         Write-Utf8 $c.ConfigFile ($header + $content)
     }
 } else {
-    $names = if ($Count -gt 0) { 1..$Count | ForEach-Object { "cluster-$_" } } else { Split-Names $Clusters }
+    $names = if ($Count -gt 0) { 1..$Count | ForEach-Object { "cluster-$_" } } else { Split-Name $Clusters }
     foreach ($name in $names) {
         $c = Add-Cluster $name
         Write-Utf8 $c.ConfigFile @"
@@ -94,7 +95,7 @@ nodes:
 
 $cli = Get-ContainerCli
 foreach ($c in $topology) {
-    if ((Get-KindClusters) -contains $c.Name) {
+    if ((Get-KindCluster) -contains $c.Name) {
         Write-Host "Cluster '$($c.Name)' already exists."
     } else {
         & kind create cluster --config $c.ConfigFile --wait 90s

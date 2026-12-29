@@ -1,5 +1,8 @@
 # Native tools (kind, zarf, docker) log to stderr, which Windows PowerShell 5.1 turns into
 # terminating errors under "Stop". Cmdlets still stop on error; native calls check exit codes.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseDeclaredVarsMoreThanAssignments", "", Justification = "Dot-sourced: the calling scripts use these variables.")]
+param()
+
 $ErrorActionPreference = "Continue"
 $PSDefaultParameterValues["*:ErrorAction"] = "Stop"
 
@@ -28,15 +31,15 @@ function Get-ContainerCli {
     throw "Neither docker nor podman found in PATH."
 }
 
-function Get-KindClusters {
+function Get-KindCluster {
     @(& kind get clusters 2>$null | Where-Object { $_ })
 }
 
-function Get-GeneratedClusters {
+function Get-GeneratedCluster {
     if (-not (Test-Path $GenDir)) { return @() }
     @(Get-ChildItem -Path $GenDir -Filter "kind-*.yaml" | ForEach-Object { $_.BaseName.Substring(5) })
 }
 
-function Split-Names([string[]]$Names) {
+function Split-Name([string[]]$Names) {
     @($Names | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 }
