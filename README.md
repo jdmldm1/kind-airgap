@@ -1,4 +1,4 @@
-# Kind-airgap
+# kind-airgap
 
 Airgap bundles for running [Kind](https://kind.sigs.k8s.io/) clusters and [Zarf](https://zarf.dev/) with no internet access.
 
